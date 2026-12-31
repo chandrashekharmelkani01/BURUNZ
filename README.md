@@ -1,6 +1,6 @@
-# BRUNZ — Fragrance, considered.
+# BURUNZ — The art of fine fragrance
 
-A responsive luxury fragrance storefront starter built with Next.js App Router, TypeScript and custom CSS.
+A responsive fragrance storefront built with Next.js App Router, TypeScript, React and custom CSS. The visual identity and product details come from the BURUNZ website source.
 
 ## Run locally
 
@@ -11,11 +11,13 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Included
-- Responsive editorial homepage in a cream, beige and champagne palette
-- Fragrance collection cards and client-side demo shopping bag
-- Brand story, editorial section and contact footer
-- Sample product imagery and placeholder catalogue details
+## Storefront
 
-## Before accepting real orders
-Connect Supabase for catalogue, inventory, customer and order data; add authenticated admin routes and secure image storage; integrate Razorpay server-side with verified payment webhooks; configure privacy, shipping, returns and contact policies. Do not collect real payment details in this demo.
+- Responsive editorial homepage with mobile navigation
+- NOIR — WOODY · AMBER · MYSTERY — ₹2,499
+- ÉCLAT — FLORAL · MUSK · ELEGANCE — ₹2,299
+- OUD ROYAL — OUD · SPICE · DEPTH — ₹2,799
+- Client-side shopping bag with quantity controls and subtotal
+- Brand story, collection links and accessible page metadata
+
+Product images are loaded from Unsplash. The shopping bag is a front-end preview and does not submit orders or payments. Before accepting real orders, connect a catalogue and inventory service, add secure checkout and verified payment handling, and publish accurate shipping, returns, privacy and contact information.
