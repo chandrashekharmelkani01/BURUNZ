@@ -72,7 +72,6 @@ export default function LoginPage() {
           <button className="portal-button" type="submit" disabled={busy || !configured}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
           {message && <p className="portal-message" role="status">{message}</p>}
         </form>
-        <p className="portal-lede">Need the admin area? Sign in with your approved admin account, then open <a className="portal-link" href="/admin">Admin</a>.</p>
       </div>
     </main>
   );
