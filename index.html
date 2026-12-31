@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#f8f5ef">
   <script>try{if(localStorage.getItem("burunz-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>
   <meta name="description" content="Discover distinctive BURUNZ fragrances, made for personal expression and lasting impressions.">
-  <meta property="og:title" content="BURUNZ | The Art of Fine Fragrance">
+  <meta property="og:title" content="BURUNZ">
   <meta property="og:description" content="Find your signature fragrance with BURUNZ.">
-  <title>BURUNZ | The Art of Fine Fragrance</title>
+  <title>BURUNZ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
@@ -48,7 +48,17 @@
   <div class="announcement">DISCOVER THE ART OF FINE FRAGRANCE</div>
   <header class="header">
     <button class="menu" id="menuButton" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="nav" id="navigation" aria-label="Main navigation"><a href="#collection">Shop fragrances</a><a href="#story">Our philosophy</a></nav>
+    <nav class="nav" id="navigation" aria-label="Main navigation">
+      <details class="product-menu"><summary>Our Products <span aria-hidden="true">⌄</span></summary>
+        <div class="product-dropdown">
+          <a href="#collection">Candles</a>
+          <details class="perfume-menu"><summary>Perfumes <span aria-hidden="true">›</span></summary>
+            <div class="gender-dropdown"><a href="#collection">Him</a><a href="#collection">Her</a><a href="#collection">Unisex</a></div>
+          </details>
+        </div>
+      </details>
+      <a href="#story">Our philosophy</a>
+    </nav>
     <a class="logo" href="#home" aria-label="BURUNZ home">BURUNZ<small>PARFUMS</small></a>
     <div class="header-actions"><button class="theme-toggle" id="themeToggle" aria-label="Switch to dark theme" title="Switch theme">☾</button><button class="bag-trigger" id="openBag">Bag <span class="count" id="bagCount">0</span></button></div>
   </header>
