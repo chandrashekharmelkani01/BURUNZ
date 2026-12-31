@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,6 +31,7 @@ export default function LoginPage() {
       } else {
         const fullName = String(form.get("full_name") ?? "").trim();
         const marketingOptIn = form.get("marketing_opt_in") === "on";
+        setSignupEmail(email);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -48,6 +50,29 @@ export default function LoginPage() {
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Sign in could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (!signupEmail) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const destination = new URLSearchParams(window.location.search).get("next") ?? "/account";
+      const safeDestination = destination.startsWith("/") && !destination.startsWith("//") ? destination : "/account";
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: signupEmail,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeDestination)}` },
+      });
+      if (error) throw error;
+      setMessage("Confirmation link requested. Check your inbox and spam folder.");
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Could not request another confirmation email.";
+      setMessage(detail.toLowerCase().includes("rate limit") ? "Supabase is temporarily limiting emails. Wait before trying again; repeated attempts will not send it sooner." : detail);
     } finally {
       setBusy(false);
     }
@@ -73,6 +98,7 @@ export default function LoginPage() {
           {mode === "signup" && <label className="portal-check"><input name="marketing_opt_in" type="checkbox" /> Email me BURUNZ new arrivals and offers. I can unsubscribe any time.</label>}
           <button className="portal-button" type="submit" disabled={busy || !configured}>{busy ? "Please waitâ€¦" : mode === "signin" ? "Sign in" : "Create account"}</button>
           {message && <p className="portal-message" role="status">{message}</p>}
+          {mode === "signup" && signupEmail && <button className="portal-link resend-link" type="button" disabled={busy} onClick={resendConfirmation}>Resend confirmation link</button>}
         </form>
       </div>
     </main>
