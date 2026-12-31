@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "BURUNZ",
   description: "Discover distinctive BURUNZ fragrances, made for personal expression and lasting impressions.",
   openGraph: {
-    title: "BURUNZ | The Art of Fine Fragrance",
+    title: "BURUNZ",
     description: "Discover your signature fragrance with BURUNZ.",
     type: "website",
   },
