@@ -48,6 +48,24 @@ export default function Home() {
     document.documentElement.dataset.theme = initial;
   }, []);
 
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".reveal-on-scroll"));
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach((card) => card.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -98,8 +116,9 @@ export default function Home() {
             </div>
           </details>
           <a href="/philosophy" onClick={() => setMenuOpen(false)}>Our philosophy</a>
+          <a href="/customer-care" onClick={() => setMenuOpen(false)}>Customer care</a>
         </nav>
-        <a className="wordmark" href="#home" aria-label="BURUNZ home">BURUNZ</a>
+        <a className="wordmark" href="/#home" onClick={() => setMenuOpen(false)} aria-label="BURUNZ home">BURUNZ</a>
         <div className="header-actions">
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
             {theme === "dark" ? "☀" : "☾"}
@@ -143,7 +162,7 @@ export default function Home() {
         </div>
         <div className="product-grid">
           {products.map((product, index) => (
-            <article className="product-card" key={product.id}>
+            <article className="product-card reveal-on-scroll" key={product.id}>
               <a href="#story" className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
                 <img src={product.image} alt={product.alt} loading="lazy" />
                 <span className="product-index">0{index + 1}</span>
