@@ -1,22 +1,169 @@
 "use client";
-import { useState } from "react";
+
+import { useMemo, useState } from "react";
+
 const products = [
- {id:1,name:"No. 01 — Santal",type:"Woody · Warm · Intimate",price:2499,size:"50 ml",image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",tag:"BESTSELLER"},
- {id:2,name:"No. 02 — Éclat",type:"Floral · Fresh · Radiant",price:2299,size:"50 ml",image:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=85",tag:"NEW"},
- {id:3,name:"No. 03 — Oud",type:"Amber · Smoky · Deep",price:2799,size:"50 ml",image:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=85",tag:"SIGNATURE"},
+  {
+    id: "noir",
+    name: "NOIR",
+    family: "WOODY · AMBER · MYSTERY",
+    price: 2499,
+    image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=900&q=88",
+    alt: "A sculptural fragrance bottle in warm light",
+    tone: "sand",
+  },
+  {
+    id: "eclat",
+    name: "ÉCLAT",
+    family: "FLORAL · MUSK · ELEGANCE",
+    price: 2299,
+    image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&q=88",
+    alt: "A luminous fragrance bottle",
+    tone: "rose",
+  },
+  {
+    id: "oud",
+    name: "OUD ROYAL",
+    family: "OUD · SPICE · DEPTH",
+    price: 2799,
+    image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=900&q=88",
+    alt: "A dark fragrance bottle with a rich finish",
+    tone: "dark",
+  },
 ];
-export default function Home(){
- const [bag,setBag]=useState<number[]>([]);
- const [menu,setMenu]=useState(false);
- const add=(id:number)=>setBag(v=>[...v,id]);
- return <main>
-  <div className="announcement">A little luxury, delivered to your door · Complimentary shipping over ₹2,999</div>
-  <header className="header"><button className="mobileMenu" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">☰</button><a className="wordmark" href="#">BRUNZ<span>®</span></a><nav className={menu?"nav open":"nav"}><a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#notes">THE BRUNZ EDIT</a></nav><a className="bag" href="#shop">BAG ({bag.length})</a></header>
-  <section className="hero"><div className="heroImage"/><div className="heroContent"><p className="eyebrow">THE ART OF BEING REMEMBERED</p><h1>Leave a little<br/><i>mystery.</i></h1><p className="heroCopy">Fragrance is more than a scent. It is the feeling that stays long after you leave.</p><a className="button dark" href="#shop">DISCOVER THE COLLECTION <span>↗</span></a></div><div className="heroIndex">01 / THE SIGNATURE COLLECTION</div></section>
-  <section className="intro" id="story"><p className="eyebrow">A SCENT IS A SIGNATURE</p><h2>Made to be felt.<br/><i>Made to be remembered.</i></h2><p>BRUNZ is an expression of individuality — thoughtful fragrances for the moments, moods and memories that make you, you.</p></section>
-  <section className="shop" id="shop"><div className="sectionHead"><div><p className="eyebrow">FIND YOUR NOTE</p><h2>The collection<span>.</span></h2></div><p>Three ways to make an entrance.<br/>One unmistakable impression.</p></div><div className="products">{products.map(p=><article className="product" key={p.id}><div className="productImage"><img src={p.image} alt={p.name}/><span className="tag">{p.tag}</span><button className="quickAdd" onClick={()=>add(p.id)}>ADD TO BAG +</button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>₹{p.price.toLocaleString("en-IN")}</strong></div><p className="size">{p.size} · Eau de Parfum</p></article>)}</div></section>
-  <section className="quote" id="notes"><p className="eyebrow">A NOTE FROM BRUNZ</p><h2>“Your presence should<br/>say it before you do.”</h2><span>THE BRUNZ PHILOSOPHY</span></section>
-  <section className="storyBand"><div className="storyPhoto"/><div className="storyText"><p className="eyebrow">LESS, BUT MORE MEANINGFUL</p><h2>Not just what<br/><i>you wear.</i></h2><p>We believe the best fragrances become part of your story. Discover compositions designed to feel personal, effortless and entirely your own.</p><a href="#shop" className="textLink">EXPLORE BRUNZ ↗</a></div></section>
-  <footer><div className="footerTop"><a className="wordmark" href="#">BRUNZ<span>®</span></a><p>Fragrance, considered.</p><a href="mailto:hello@brunz.in">SAY HELLO ↗</a></div><div className="footerBottom"><span>© 2026 BRUNZ. ALL RIGHTS RESERVED.</span><span>INSTAGRAM　 ·　 CONTACT　 ·　 SHIPPING & RETURNS</span></div></footer>
- </main>
+
+const money = (value: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
+
+export default function Home() {
+  const [bag, setBag] = useState<Record<string, number>>({});
+  const [bagOpen, setBagOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const count = Object.values(bag).reduce((sum, quantity) => sum + quantity, 0);
+  const subtotal = useMemo(
+    () => products.reduce((sum, product) => sum + product.price * (bag[product.id] ?? 0), 0),
+    [bag],
+  );
+
+  function addToBag(id: string) {
+    setBag((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
+    setBagOpen(true);
+  }
+
+  function changeQuantity(id: string, amount: number) {
+    setBag((current) => {
+      const next = { ...current };
+      const quantity = (next[id] ?? 0) + amount;
+      if (quantity <= 0) delete next[id];
+      else next[id] = quantity;
+      return next;
+    });
+  }
+
+  return (
+    <main>
+      <div className="announcement">COMPLIMENTARY SHIPPING ON ORDERS OVER ₹3,000</div>
+      <header className="site-header">
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
+          <span /><span />
+        </button>
+        <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
+          <a href="#collection" onClick={() => setMenuOpen(false)}>Shop fragrances</a>
+          <a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a>
+        </nav>
+        <a className="wordmark" href="#home" aria-label="BURUNZ home">BURUNZ<span>PARFUMS</span></a>
+        <button className="bag-link" onClick={() => setBagOpen(true)} aria-label={`Open shopping bag, ${count} items`}>
+          Bag <span className="bag-count">{count}</span>
+        </button>
+      </header>
+
+      <section className="hero" id="home">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="eyebrow-line" /> The art of personal expression</p>
+          <h1>A scent<br />beyond <em>ordinary.</em></h1>
+          <p className="hero-intro">Fragrance is more than a scent. It is a memory, an emotion, and an identity that stays long after you leave.</p>
+          <a className="button button-dark" href="#collection">Explore the collection <span aria-hidden="true">↗</span></a>
+          <p className="hero-note">Considered scents. Lasting impressions.</p>
+        </div>
+        <div className="hero-image">
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1600&q=90" alt="BURUNZ signature fragrance, captured in soft golden light" />
+          <div className="hero-image-shade" />
+          <div className="hero-caption"><span>01 / SIGNATURE COLLECTION</span><span>Discover your essence</span></div>
+          <span className="hero-seal">B<br /><small>EST. IN SCENT</small></span>
+        </div>
+      </section>
+
+      <section className="manifesto">
+        <p className="eyebrow">More than a fragrance</p>
+        <h2>Elegance is not seen.<br /><em>It is remembered.</em></h2>
+        <span className="manifesto-mark">✳</span>
+      </section>
+
+      <section className="collection section-wrap" id="collection">
+        <div className="section-heading">
+          <div><p className="eyebrow">The BURUNZ edit</p><h2>Find your signature.</h2></div>
+          <p>Distinctive fragrances.<br />Unforgettable impressions.</p>
+        </div>
+        <div className="product-grid">
+          {products.map((product, index) => (
+            <article className="product-card" key={product.id}>
+              <a href="#story" className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
+                <img src={product.image} alt={product.alt} loading="lazy" />
+                <span className="product-index">0{index + 1}</span>
+                <span className="image-arrow" aria-hidden="true">↗</span>
+              </a>
+              <div className="product-info">
+                <div><h3>{product.name}</h3><p>{product.family}</p></div>
+                <span className="product-price">{money(product.price)}</span>
+              </div>
+              <button className="add-button" onClick={() => addToBag(product.id)}>
+                Add to bag <span aria-hidden="true">+</span>
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="story" id="story">
+        <div className="story-image">
+          <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=1200&q=88" alt="A quiet, warmly lit space that inspires the BURUNZ fragrance collection" loading="lazy" />
+          <span>THE BURUNZ PHILOSOPHY</span>
+        </div>
+        <div className="story-copy">
+          <p className="eyebrow">A little of you, in every note</p>
+          <h2>Created for those who believe <em>details define everything.</em></h2>
+          <p>At BURUNZ, every fragrance begins with a feeling. A study in individuality, character and timeless sophistication, made to become part of your story.</p>
+          <a className="text-link" href="#collection">Meet your fragrance <span aria-hidden="true">↗</span></a>
+          <span className="story-number">B<span> / 03</span></span>
+        </div>
+      </section>
+
+      <section className="closing">
+        <p className="eyebrow">Leave a little wonder behind</p>
+        <h2>Your presence,<br /><em>beautifully remembered.</em></h2>
+        <a className="button button-light" href="#collection">Discover BURUNZ <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <footer className="site-footer" id="contact">
+        <div className="footer-top">
+          <div><a className="footer-mark" href="#home">BURUNZ</a><p>The art of fine fragrance.</p></div>
+          <div className="footer-links"><a href="#collection">Collection</a><a href="#story">Our philosophy</a><a href="mailto:hello@burunz.com">Get in touch</a></div>
+          <a className="back-top" href="#home">Back to top ↑</a>
+        </div>
+        <div className="footer-bottom"><span>© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
+      </footer>
+
+      {bagOpen && <div className="drawer-backdrop" onClick={() => setBagOpen(false)} role="presentation">
+        <aside className="bag-drawer" onClick={(event) => event.stopPropagation()} aria-label="Shopping bag" aria-modal="true" role="dialog">
+          <div className="drawer-heading"><div><p className="eyebrow">Your selection</p><h2>The bag <span>({count})</span></h2></div><button className="close-drawer" onClick={() => setBagOpen(false)} aria-label="Close shopping bag">×</button></div>
+          {count === 0 ? <div className="empty-bag"><span>✳</span><p>Your bag is waiting for a little wonder.</p><button className="button button-dark" onClick={() => setBagOpen(false)}>Explore fragrances</button></div> : <>
+            <div className="bag-items">{products.filter((product) => bag[product.id]).map((product) => <div className="bag-item" key={product.id}>
+              <img src={product.image} alt="" /><div className="bag-item-detail"><h3>{product.name}</h3><p>{product.family}</p><div className="quantity-control"><button onClick={() => changeQuantity(product.id, -1)} aria-label={`Remove one ${product.name}`}>−</button><span>{bag[product.id]}</span><button onClick={() => changeQuantity(product.id, 1)} aria-label={`Add one ${product.name}`}>+</button></div></div><span className="bag-item-price">{money(product.price * bag[product.id])}</span>
+            </div>)}</div>
+            <div className="bag-summary"><p><span>Subtotal</span><strong>{money(subtotal)}</strong></p><small>Shipping and any applicable taxes are calculated at checkout.</small><button className="button button-dark checkout-button" onClick={() => setBagOpen(false)}>Continue exploring <span aria-hidden="true">↗</span></button><small className="demo-note">This preview bag does not place an order.</small></div>
+          </>}
+        </aside>
+      </div>}
+    </main>
+  );
 }
