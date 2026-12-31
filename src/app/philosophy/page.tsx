@@ -31,13 +31,13 @@ export default function Philosophy() {
           <details className="product-menu">
             <summary>Our Products <span aria-hidden="true">⌄</span></summary>
             <div className="product-dropdown">
-              <a href="/#collection" onClick={() => setMenuOpen(false)}>Candles</a>
+              <a href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</a>
               <details className="perfume-menu">
                 <summary>Perfumes <span aria-hidden="true">›</span></summary>
                 <div className="gender-dropdown">
-                  <a href="/#collection" onClick={() => setMenuOpen(false)}>Him</a>
-                  <a href="/#collection" onClick={() => setMenuOpen(false)}>Her</a>
-                  <a href="/#collection" onClick={() => setMenuOpen(false)}>Unisex</a>
+                  <a href="/products/perfumes/him" onClick={() => setMenuOpen(false)}>Him</a>
+                  <a href="/products/perfumes/her" onClick={() => setMenuOpen(false)}>Her</a>
+                  <a href="/products/perfumes/unisex" onClick={() => setMenuOpen(false)}>Unisex</a>
                 </div>
               </details>
             </div>
