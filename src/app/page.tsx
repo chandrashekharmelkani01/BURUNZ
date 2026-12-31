@@ -198,6 +198,36 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="candle-preview section-wrap reveal-on-scroll" id="candles">
+        <div className="section-heading">
+          <div><p className="eyebrow">Coming soon / The candle edit</p><h2>A softer kind of signature.</h2></div>
+          <p>Meet the first BURUNZ candle previews.</p>
+        </div>
+        <div className="product-grid candle-grid">
+          <article className="product-card reveal-on-scroll">
+            <div className="product-image candle-image">
+              <img src="https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&fm=jpg&q=85&w=1400" alt="A white candle in a clear glass jar" loading="lazy" />
+              <span className="product-index">COMING SOON</span>
+            </div>
+            <div className="product-info">
+              <div><h3>CANDLE NO. 01</h3><p>BURUNZ CANDLE EDIT</p></div>
+              <span className="product-price">Coming soon</span>
+            </div>
+          </article>
+          <article className="product-card reveal-on-scroll">
+            <div className="product-image candle-image">
+              <img src="https://images.unsplash.com/photo-1643717714079-b5c739c1e420?auto=format&fit=crop&fm=jpg&q=85&w=1400" alt="A black candle on a white shelf" loading="lazy" />
+              <span className="product-index">COMING SOON</span>
+            </div>
+            <div className="product-info">
+              <div><h3>CANDLE NO. 02</h3><p>BURUNZ CANDLE EDIT</p></div>
+              <span className="product-price">Coming soon</span>
+            </div>
+          </article>
+        </div>
+        <a className="text-link" href="/products/candles">Explore candles <span aria-hidden="true">↗</span></a>
+      </section>
+
       <section className="story" id="story">
         <div className="story-image">
           <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=1200&q=88" alt="A quiet, warmly lit space that inspires the BURUNZ fragrance collection" loading="lazy" />
