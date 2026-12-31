@@ -54,6 +54,15 @@ const categories: Record<string, CategoryPage> = {
   },
 };
 
+export function generateStaticParams() {
+  return [
+    { slug: ["candles"] },
+    { slug: ["perfumes", "him"] },
+    { slug: ["perfumes", "her"] },
+    { slug: ["perfumes", "unisex"] },
+  ];
+}
+
 export default async function ProductCategoryPage({
   params,
 }: {
