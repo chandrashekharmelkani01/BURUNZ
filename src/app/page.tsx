@@ -3,7 +3,7 @@ import { useState } from "react";
 const products = [
  {id:1,name:"No. 01 — Santal",type:"Woody · Warm · Intimate",price:2499,size:"50 ml",image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85",tag:"BESTSELLER"},
  {id:2,name:"No. 02 — Éclat",type:"Floral · Fresh · Radiant",price:2299,size:"50 ml",image:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=85",tag:"NEW"},
- {id:3,name:"No. 03 — Oud",type:"Amber · Smoky · Deep",price:2799,size:"50 ml",image:"https://images.unsplash.com/photo-1615634260167-c8cd tecadf?auto=format&fit=crop&w=900&q=85",tag:"SIGNATURE"},
+ {id:3,name:"No. 03 — Oud",type:"Amber · Smoky · Deep",price:2799,size:"50 ml",image:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=85",tag:"SIGNATURE"},
 ];
 export default function Home(){
  const [bag,setBag]=useState<number[]>([]);
