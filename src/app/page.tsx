@@ -62,7 +62,7 @@ export default function Home() {
 
   return (
     <main>
-      <div className="announcement">COMPLIMENTARY SHIPPING ON ORDERS OVER ₹3,000</div>
+      <div className="announcement">DISCOVER THE ART OF FINE FRAGRANCE</div>
       <header className="site-header">
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
           <span /><span />
@@ -147,7 +147,7 @@ export default function Home() {
       <footer className="site-footer" id="contact">
         <div className="footer-top">
           <div><a className="footer-mark" href="#home">BURUNZ</a><p>The art of fine fragrance.</p></div>
-          <div className="footer-links"><a href="#collection">Collection</a><a href="#story">Our philosophy</a><a href="mailto:hello@burunz.com">Get in touch</a></div>
+          <div className="footer-links"><a href="#collection">Collection</a><a href="#story">Our philosophy</a><a href="#home">Back to BURUNZ</a></div>
           <a className="back-top" href="#home">Back to top ↑</a>
         </div>
         <div className="footer-bottom"><span>© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
