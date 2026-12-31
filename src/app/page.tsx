@@ -97,7 +97,7 @@ export default function Home() {
               </details>
             </div>
           </details>
-          <a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a>
+          <a href="/philosophy" onClick={() => setMenuOpen(false)}>Our philosophy</a>
         </nav>
         <a className="wordmark" href="#home" aria-label="BURUNZ home">BURUNZ<span>PARFUMS</span></a>
         <div className="header-actions">
@@ -183,7 +183,7 @@ export default function Home() {
       <footer className="site-footer" id="contact">
         <div className="footer-top">
           <div><a className="footer-mark" href="#home">BURUNZ</a><p>The art of fine fragrance.</p></div>
-          <div className="footer-links"><a href="#collection">Collection</a><a href="#story">Our philosophy</a><a href="#home">Back to BURUNZ</a></div>
+          <div className="footer-links"><a href="#collection">Collection</a><a href="/philosophy">Our philosophy</a><a href="#home">Back to BURUNZ</a></div>
           <a className="back-top" href="#home">Back to top ↑</a>
         </div>
         <div className="footer-bottom"><span>© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
