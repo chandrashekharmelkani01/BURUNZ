@@ -101,20 +101,15 @@ export default function Home() {
           <span /><span />
         </button>
         <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
-          <details className="product-menu">
-            <summary>Our Products <span aria-hidden="true">⌄</span></summary>
-            <div className="product-dropdown">
-              <a href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</a>
-              <details className="perfume-menu">
-                <summary>Perfumes <span aria-hidden="true">›</span></summary>
-                <div className="gender-dropdown">
-                  <a href="/products/perfumes/him" onClick={() => setMenuOpen(false)}>Him</a>
-                  <a href="/products/perfumes/her" onClick={() => setMenuOpen(false)}>Her</a>
-                  <a href="/products/perfumes/unisex" onClick={() => setMenuOpen(false)}>Unisex</a>
-                </div>
-              </details>
+          <details className="perfume-menu">
+            <summary>Perfumes</summary>
+            <div className="gender-dropdown">
+              <a href="/products/perfumes/him" onClick={() => setMenuOpen(false)}>Him</a>
+              <a href="/products/perfumes/her" onClick={() => setMenuOpen(false)}>Her</a>
+              <a href="/products/perfumes/unisex" onClick={() => setMenuOpen(false)}>Unisex</a>
             </div>
           </details>
+          <a href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</a>
           <a href="/philosophy" onClick={() => setMenuOpen(false)}>Our philosophy</a>
           <a href="/customer-care" onClick={() => setMenuOpen(false)}>Customer care</a>
         </nav>
