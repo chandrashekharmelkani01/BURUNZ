@@ -44,7 +44,7 @@ export default function Philosophy() {
           </details>
           <a href="/philosophy" aria-current="page" onClick={() => setMenuOpen(false)}>Our philosophy</a>
         </nav>
-        <a className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ<span>PARFUMS</span></a>
+        <a className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ</a>
         <div className="header-actions">
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
             {theme === "dark" ? "☀" : "☾"}
