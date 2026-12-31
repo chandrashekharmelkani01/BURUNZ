@@ -42,9 +42,10 @@ Email/password signup and sign-in, email-confirmation callback, customer account
 
 1. After `supabase/schema.sql` has been run, open Supabase **SQL Editor** and run `supabase/admin-enhancements.sql` once.
 2. Sign in with your admin account, then open `/admin`.
-3. Choose **Manage products** to add/edit products, upload a JPG/PNG/WebP image (up to 5 MB), set price, and show/hide an item. Product changes appear in the home page catalogue after saving.
-4. Website visits are shown as anonymous page/day totals. The counter skips account, login, admin, and auth pages; it does not show names or identify individual visitors.
-5. New customer signups may opt in to BURUNZ email updates. Customers can change their choice from `/account`. Admin can view that opted-in list and save campaign drafts.
+3. Choose **Manage products** to add/edit products, upload a main image and a multi-photo gallery (JPG/PNG/WebP, each up to 5 MB), set price, and show/hide an item. The homepage and perfume/candle category pages use the managed catalogue.
+4. Choose **Manage homepage images** to replace the hero, new arrivals, or philosophy photo and set accessible image text.
+5. Website visits are shown as anonymous page/day totals. The counter skips account, login, admin, and auth pages; it does not show names or identify individual visitors.
+6. New customer signups may opt in to BURUNZ email updates. Customers can change their choice from `/account`. Admin can view that opted-in list and save campaign drafts.
 
 Email sending is not active yet because no email service is configured. Drafts are not sent. To turn on campaigns later, connect an email provider and implement its server-side sending and unsubscribe flow; never place its private API key in the browser or GitHub.
 

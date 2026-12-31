@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { CategoryProducts } from "./category-products";
 
 type CategoryPage = {
   title: string;
@@ -62,7 +63,6 @@ export function generateStaticParams() {
     { slug: ["perfumes", "unisex"] },
   ];
 }
-
 export default async function ProductCategoryPage({
   params,
 }: {
@@ -88,7 +88,7 @@ export default async function ProductCategoryPage({
           <p className="eyebrow">{category.eyebrow}</p>
           <h1>{category.title}</h1>
           <p className="category-description">{category.description}</p>
-          <a className="button button-dark" href={category.buttonHref}>{category.buttonText} <span aria-hidden="true">↗</span></a>
+          <a className="button button-dark" href={category.buttonHref}>{category.buttonText} <span aria-hidden="true">â†—</span></a>
         </div>
         <div className="category-image">
           <img src={category.image} alt={category.imageAlt} />
@@ -96,6 +96,7 @@ export default async function ProductCategoryPage({
           <div className="hero-caption"><span>BURUNZ / OUR PRODUCTS</span><span>{category.title}</span></div>
         </div>
       </section>
+      <CategoryProducts slug={slug} />
       <section className="category-note">
         <p className="eyebrow">The BURUNZ edit</p>
         <h2>{category.title}</h2>
@@ -105,10 +106,11 @@ export default async function ProductCategoryPage({
         <div className="footer-top">
           <div><a className="footer-mark" href="/">BURUNZ</a><p>The art of fine fragrance.</p></div>
           <div className="footer-links"><a href="/">Home</a><a href="/philosophy">Our philosophy</a><a href="/login">Account</a></div>
-          <a className="back-top" href="/">Back to BURUNZ ↗</a>
+          <a className="back-top" href="/">Back to BURUNZ â†—</a>
         </div>
-        <div className="footer-bottom"><span>© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
+        <div className="footer-bottom"><span>Â© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
       </footer>
     </main>
   );
 }
+

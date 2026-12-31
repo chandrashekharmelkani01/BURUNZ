@@ -44,6 +44,51 @@ create policy "Admins can add products" on public.products for insert to authent
 drop policy if exists "Admins can update products" on public.products;
 create policy "Admins can update products" on public.products for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 
+create table if not exists public.product_images (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products(id) on delete cascade,
+  image_url text not null,
+  image_path text not null,
+  alt_text text not null default '',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists product_images_product_sort_idx on public.product_images (product_id, sort_order, created_at);
+alter table public.product_images enable row level security;
+revoke all on public.product_images from anon, authenticated;
+grant select, insert, delete on public.product_images to anon, authenticated;
+drop policy if exists "Public can read active product images" on public.product_images;
+create policy "Public can read active product images" on public.product_images for select to anon, authenticated using (
+  exists (select 1 from public.products where products.id = product_images.product_id and products.is_active)
+  or (select public.is_admin())
+);
+drop policy if exists "Admins can add product images" on public.product_images;
+create policy "Admins can add product images" on public.product_images for insert to authenticated with check ((select public.is_admin()));
+drop policy if exists "Admins can remove product images" on public.product_images;
+create policy "Admins can remove product images" on public.product_images for delete to authenticated using ((select public.is_admin()));
+
+create table if not exists public.site_content_images (
+  content_key text primary key check (content_key in ('home-hero','new-arrivals','philosophy')),
+  image_url text not null,
+  image_path text not null default '',
+  alt_text text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.site_content_images enable row level security;
+revoke all on public.site_content_images from anon, authenticated;
+grant select on public.site_content_images to anon, authenticated;
+grant insert, update on public.site_content_images to authenticated;
+drop policy if exists "Anyone can read homepage images" on public.site_content_images;
+create policy "Anyone can read homepage images" on public.site_content_images for select to anon, authenticated using (true);
+drop policy if exists "Admins can edit homepage images" on public.site_content_images;
+create policy "Admins can edit homepage images" on public.site_content_images for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+insert into public.site_content_images (content_key,image_url,alt_text) values
+ ('home-hero','https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1600&q=90','BURUNZ signature fragrance, captured in soft golden light'),
+ ('new-arrivals','https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1400&q=90','A luminous BURUNZ signature fragrance'),
+ ('philosophy','https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=1200&q=88','A quiet, warmly lit space that inspires the BURUNZ fragrance collection')
+on conflict (content_key) do nothing;
+
 insert into public.products (slug, name, category, audience, family, price, image_url, tone, sort_order)
 values
  ('noir','NOIR','perfume','unisex','WOODY Â· AMBER Â· MYSTERY',2499,'https://images.unsplash.com/photo-1541643600914-78b084683601?w=900&q=88','sand',1),
