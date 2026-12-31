@@ -33,6 +33,11 @@ create table if not exists public.products (
   updated_at timestamptz not null default now()
 );
 create index if not exists products_active_sort_idx on public.products (is_active, category, sort_order);
+alter table public.products add column if not exists volume_ml integer check (volume_ml is null or volume_ml > 0);
+alter table public.products add column if not exists notes_top text not null default '';
+alter table public.products add column if not exists notes_heart text not null default '';
+alter table public.products add column if not exists notes_base text not null default '';
+alter table public.products add column if not exists inspiration text not null default '';
 alter table public.products enable row level security;
 revoke all on public.products from anon, authenticated;
 grant select on public.products to anon, authenticated;
