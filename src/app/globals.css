@@ -104,3 +104,9 @@
 :root[data-theme="dark"] .arrival-copy>p:not(.eyebrow){color:#c7b8c9}
 @media(max-width:760px){.arrival-feature{grid-template-columns:1fr;margin:22px 0 0}.arrival-copy{min-height:360px;padding:48px 8%}.arrival-image{min-height:430px}.promo-track{animation-duration:22s}}
 @media(prefers-reduced-motion:reduce){.promo-track{animation:none}.reveal-on-scroll{opacity:1;transform:none;transition:none}}
+
+.candle-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px}
+.candle-grid .product-image{height:clamp(330px,38vw,480px)}
+.candle-preview>.text-link{display:inline-block;margin-left:0}
+:root[data-theme="dark"] .candle-image{background:#30253a}
+@media(max-width:760px){.candle-grid{grid-template-columns:1fr}.candle-grid .product-image{height:min(112vw,480px)}}
