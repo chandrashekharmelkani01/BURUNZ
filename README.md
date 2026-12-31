@@ -15,6 +15,7 @@ Open http://localhost:3000.
 
 - Responsive editorial homepage with mobile navigation
 - Our Products menu: Candles and Perfumes, with Him, Her and Unisex options
+- Separate Our Philosophy page from the header menu and footer
 - Persistent light and dark theme switch
 - Slow drifting, colorful smoke in the hero, with reduced-motion support
 - NOIR — WOODY · AMBER · MYSTERY — ₹2,499
