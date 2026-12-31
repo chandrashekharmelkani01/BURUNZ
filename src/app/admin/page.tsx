@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -73,6 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (!isSupabaseConfigured()) {
     return <main className="portal-main"><p className="eyebrow">Admin</p><h1 className="portal-heading">Admin dashboard.</h1><div className="portal-alert">Configure Supabase before using the admin portal.</div></main>;
   }
+  await connection();
   const { notice } = await searchParams;
   const supabase = await requireAdmin();
   const [{ data: orders }, { data: tickets }, { data: profiles }, { data: visits }, { data: subscribers }, { data: campaigns }] = await Promise.all([

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 
 export const instant = false;
 
@@ -27,6 +28,7 @@ export default async function AccountPage() {
     return <main className="portal-main"><p className="eyebrow">Customer account</p><h1 className="portal-heading">Your BURUNZ account.</h1><div className="portal-alert">Set up Supabase and add your local environment values before using customer accounts.</div></main>;
   }
 
+  await connection();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/account");

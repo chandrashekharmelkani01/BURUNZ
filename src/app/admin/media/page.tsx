@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { MediaEditor } from "./media-editor";
@@ -8,6 +9,7 @@ export const instant = false;
 
 export default async function AdminMediaPage() {
   if (!isSupabaseConfigured()) return <main className="portal-main"><h1 className="portal-heading">Homepage images.</h1><div className="portal-alert">Configure Supabase before using the admin portal.</div></main>;
+  await connection();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/admin/media");
