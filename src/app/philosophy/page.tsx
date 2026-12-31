@@ -43,6 +43,7 @@ export default function Philosophy() {
             </div>
           </details>
           <a href="/philosophy" aria-current="page" onClick={() => setMenuOpen(false)}>Our philosophy</a>
+          <a href="/customer-care" onClick={() => setMenuOpen(false)}>Customer care</a>
         </nav>
         <a className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ</a>
         <div className="header-actions">
