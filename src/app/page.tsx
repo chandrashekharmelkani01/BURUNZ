@@ -130,6 +130,12 @@ export default function Home() {
         </div>
       </header>
 
+      <section className="promo-ribbon" aria-label="BURUNZ news and offers">
+        <div className="promo-track" aria-hidden="true">
+          <span>NEW ARRIVALS</span><i>✳</i><span>THE BURUNZ EDIT</span><i>✳</i><span>SPECIAL OFFERS / DETAILS COMING SOON</span><i>✳</i><span>NEW ARRIVALS</span><i>✳</i><span>THE BURUNZ EDIT</span><i>✳</i><span>SPECIAL OFFERS / DETAILS COMING SOON</span><i>✳</i>
+        </div>
+      </section>
+
       <section className="hero" id="home">
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-line" /> The art of personal expression</p>
@@ -153,6 +159,23 @@ export default function Home() {
         <p className="eyebrow">More than a fragrance</p>
         <h2>Elegance is not seen.<br /><em>It is remembered.</em></h2>
         <span className="manifesto-mark">✳</span>
+      </section>
+
+      <section className="arrival-feature reveal-on-scroll" id="new-arrivals">
+        <div className="arrival-copy">
+          <p className="eyebrow">New arrivals / BURUNZ signature edit</p>
+          <h2>Meet the new<br /><em>BURUNZ edit.</em></h2>
+          <p>Three distinctive scents. One unmistakable point of view. Find the fragrance that feels like yours.</p>
+          <a className="button button-dark" href="#collection">Discover new arrivals <span aria-hidden="true">↗</span></a>
+        </div>
+        <div className="arrival-image">
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1400&q=90" alt="A luminous BURUNZ signature fragrance" loading="lazy" />
+          <span className="arrival-stamp">NEW<br /><small>THE EDIT</small></span>
+          <span className="smoke smoke-one" aria-hidden="true" />
+          <span className="smoke smoke-two" aria-hidden="true" />
+          <div className="hero-image-shade" />
+          <div className="hero-caption"><span>BURUNZ / JUST ARRIVED</span><span>Find your signature.</span></div>
+        </div>
       </section>
 
       <section className="collection section-wrap" id="collection">
