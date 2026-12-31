@@ -49,6 +49,7 @@ export default function Philosophy() {
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
             {theme === "dark" ? "☀" : "☾"}
           </button>
+          <a className="account-link bag-link" href="/login" aria-label="Customer account">Account</a>
           <a className="bag-link" href="/#collection">Collection</a>
         </div>
       </header>
