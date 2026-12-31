@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const products = [
   {
@@ -39,6 +39,21 @@ export default function Home() {
   const [bag, setBag] = useState<Record<string, number>>({});
   const [bagOpen, setBagOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("burunz-theme");
+    const initial = saved === "dark" ? "dark" : "light";
+    setTheme(initial);
+    document.documentElement.dataset.theme = initial;
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("burunz-theme", next);
+  }
   const count = Object.values(bag).reduce((sum, quantity) => sum + quantity, 0);
   const subtotal = useMemo(
     () => products.reduce((sum, product) => sum + product.price * (bag[product.id] ?? 0), 0),
@@ -72,9 +87,14 @@ export default function Home() {
           <a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a>
         </nav>
         <a className="wordmark" href="#home" aria-label="BURUNZ home">BURUNZ<span>PARFUMS</span></a>
-        <button className="bag-link" onClick={() => setBagOpen(true)} aria-label={`Open shopping bag, ${count} items`}>
-          Bag <span className="bag-count">{count}</span>
-        </button>
+        <div className="header-actions">
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
+            {theme === "dark" ? "☀" : "☾"}
+          </button>
+          <button className="bag-link" onClick={() => setBagOpen(true)} aria-label={`Open shopping bag, ${count} items`}>
+            Bag <span className="bag-count">{count}</span>
+          </button>
+        </div>
       </header>
 
       <section className="hero" id="home">
@@ -87,6 +107,9 @@ export default function Home() {
         </div>
         <div className="hero-image">
           <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1600&q=90" alt="BURUNZ signature fragrance, captured in soft golden light" />
+          <span className="smoke smoke-one" aria-hidden="true" />
+          <span className="smoke smoke-two" aria-hidden="true" />
+          <span className="smoke smoke-three" aria-hidden="true" />
           <div className="hero-image-shade" />
           <div className="hero-caption"><span>01 / SIGNATURE COLLECTION</span><span>Discover your essence</span></div>
           <span className="hero-seal">B<br /><small>EST. IN SCENT</small></span>
