@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { VisitTracker } from "./visit-tracker";
 
 export const metadata: Metadata = {
   title: "BURUNZ",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><VisitTracker />{children}</body>
     </html>
   );
 }
+

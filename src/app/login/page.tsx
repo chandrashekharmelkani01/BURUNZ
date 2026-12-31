@@ -29,11 +29,12 @@ export default function LoginPage() {
         router.refresh();
       } else {
         const fullName = String(form.get("full_name") ?? "").trim();
+        const marketingOptIn = form.get("marketing_opt_in") === "on";
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullName },
+            data: { full_name: fullName, marketing_opt_in: marketingOptIn },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
           },
         });
@@ -69,10 +70,12 @@ export default function LoginPage() {
           {mode === "signup" && <div className="form-field"><label htmlFor="full_name">Name</label><input id="full_name" name="full_name" autoComplete="name" minLength={2} required /></div>}
           <div className="form-field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="email" required /></div>
           <div className="form-field"><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required /></div>
-          <button className="portal-button" type="submit" disabled={busy || !configured}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
+          {mode === "signup" && <label className="portal-check"><input name="marketing_opt_in" type="checkbox" /> Email me BURUNZ new arrivals and offers. I can unsubscribe any time.</label>}
+          <button className="portal-button" type="submit" disabled={busy || !configured}>{busy ? "Please waitâ€¦" : mode === "signin" ? "Sign in" : "Create account"}</button>
           {message && <p className="portal-message" role="status">{message}</p>}
         </form>
       </div>
     </main>
   );
 }
+

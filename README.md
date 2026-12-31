@@ -7,8 +7,8 @@ This folder is the editable Next.js source project. The GitHub Pages copy is sta
 1. Install Node.js 20.9 or newer.
 2. Create a Supabase project at https://supabase.com/dashboard.
 3. In Supabase SQL Editor, run `supabase/schema.sql`.
-4. Copy `.env.example` to `.env.local` and fill in the Project URL and publishable key from Supabase **Project Settings → API Keys**.
-5. In Supabase **Authentication → URL Configuration**, allow:
+4. Copy `.env.example` to `.env.local` and fill in the Project URL and publishable key from Supabase **Project Settings â†’ API Keys**.
+5. In Supabase **Authentication â†’ URL Configuration**, allow:
    - `http://localhost:3000`
    - `http://localhost:3000/auth/callback`
 6. Start the website:
@@ -30,7 +30,7 @@ Open http://localhost:3000. Edit the files under `src/app` to change the pages a
 
 ## Put it online
 
-The existing GitHub Pages address serves static HTML, so it cannot host login sessions, server code, or database-backed pages. Deploy this Next.js folder to Vercel or another Node.js host. Add the same two Supabase environment variables in the hosting project, then update Supabase **Authentication → URL Configuration** with the deployed site URL and `/auth/callback`. After deployment, point your public domain to that host instead of GitHub Pages.
+The existing GitHub Pages address serves static HTML, so it cannot host login sessions, server code, or database-backed pages. Deploy this Next.js folder to Vercel or another Node.js host. Add the same two Supabase environment variables in the hosting project, then update Supabase **Authentication â†’ URL Configuration** with the deployed site URL and `/auth/callback`. After deployment, point your public domain to that host instead of GitHub Pages.
 
 Do not put a Supabase secret/service-role key in a browser file or commit it to GitHub. This project uses only the public publishable key with database row-level security.
 
@@ -38,6 +38,17 @@ Do not put a Supabase secret/service-role key in a browser file or commit it to 
 
 Email/password signup and sign-in, email-confirmation callback, customer account, order history, support ticket creation and replies, and an admin portal with manual order records.
 
+## Admin catalogue, visits, and email drafts
+
+1. After `supabase/schema.sql` has been run, open Supabase **SQL Editor** and run `supabase/admin-enhancements.sql` once.
+2. Sign in with your admin account, then open `/admin`.
+3. Choose **Manage products** to add/edit products, upload a JPG/PNG/WebP image (up to 5 MB), set price, and show/hide an item. Product changes appear in the home page catalogue after saving.
+4. Website visits are shown as anonymous page/day totals. The counter skips account, login, admin, and auth pages; it does not show names or identify individual visitors.
+5. New customer signups may opt in to BURUNZ email updates. Customers can change their choice from `/account`. Admin can view that opted-in list and save campaign drafts.
+
+Email sending is not active yet because no email service is configured. Drafts are not sent. To turn on campaigns later, connect an email provider and implement its server-side sending and unsubscribe flow; never place its private API key in the browser or GitHub.
+
 ## Still needed before taking real orders
 
 Connect a real checkout/payment provider on the server, verify its payment webhooks, and add the shipping address, inventory, refund, privacy, shipping, and returns flows that match your business. No payment information is collected by this project.
+

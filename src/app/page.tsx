@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 const products = [
   {
     id: "noir",
     name: "NOIR",
-    family: "WOODY · AMBER · MYSTERY",
+    family: "WOODY Â· AMBER Â· MYSTERY",
     price: 2499,
     image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=900&q=88",
     alt: "A sculptural fragrance bottle in warm light",
@@ -14,8 +16,8 @@ const products = [
   },
   {
     id: "eclat",
-    name: "ÉCLAT",
-    family: "FLORAL · MUSK · ELEGANCE",
+    name: "Ã‰CLAT",
+    family: "FLORAL Â· MUSK Â· ELEGANCE",
     price: 2299,
     image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&q=88",
     alt: "A luminous fragrance bottle",
@@ -24,7 +26,7 @@ const products = [
   {
     id: "oud",
     name: "OUD ROYAL",
-    family: "OUD · SPICE · DEPTH",
+    family: "OUD Â· SPICE Â· DEPTH",
     price: 2799,
     image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=900&q=88",
     alt: "A dark fragrance bottle with a rich finish",
@@ -40,12 +42,31 @@ export default function Home() {
   const [bagOpen, setBagOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [catalogProducts, setCatalogProducts] = useState(products);
+  const [catalogCandles, setCatalogCandles] = useState([
+    { id: "candle-no-01", name: "CANDLE NO. 01", family: "BURUNZ CANDLE EDIT", image: "https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&fm=jpg&q=85&w=1400", alt: "A white candle in a clear glass jar", price: null as number | null },
+    { id: "candle-no-02", name: "CANDLE NO. 02", family: "BURUNZ CANDLE EDIT", image: "https://images.unsplash.com/photo-1643717714079-b5c739c1e420?auto=format&fit=crop&fm=jpg&q=85&w=1400", alt: "A black candle on a white shelf", price: null as number | null },
+  ]);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("burunz-theme");
     const initial = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
+  }, []);
+  useEffect(() => {
+    try {
+      const supabase = createClient();
+      void Promise.all([
+        supabase.from("products").select("id,slug,name,family,price,image_url,tone").eq("category", "perfume").eq("is_active", true).order("sort_order"),
+        supabase.from("products").select("id,slug,name,family,price,image_url,tone").eq("category", "candle").eq("is_active", true).order("sort_order"),
+      ]).then(([perfumeResult, candleResult]) => {
+        if (perfumeResult.data?.length) setCatalogProducts(perfumeResult.data.map((item) => ({ id: item.slug, name: item.name, family: item.family, price: Number(item.price ?? 0), image: item.image_url, alt: `${item.name} by BURUNZ`, tone: item.tone })));
+        if (candleResult.data?.length) setCatalogCandles(candleResult.data.map((item) => ({ id: item.slug, name: item.name, family: item.family, image: item.image_url, alt: `${item.name} by BURUNZ`, price: item.price === null ? null : Number(item.price) })));
+      });
+    } catch {
+      // Keep the editorial fallback until Supabase is configured.
+    }
   }, []);
 
   useEffect(() => {
@@ -65,7 +86,6 @@ export default function Home() {
     cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
   }, []);
-
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -74,8 +94,8 @@ export default function Home() {
   }
   const count = Object.values(bag).reduce((sum, quantity) => sum + quantity, 0);
   const subtotal = useMemo(
-    () => products.reduce((sum, product) => sum + product.price * (bag[product.id] ?? 0), 0),
-    [bag],
+    () => catalogProducts.reduce((sum, product) => sum + product.price * (bag[product.id] ?? 0), 0),
+    [bag, catalogProducts],
   );
 
   function addToBag(id: string) {
@@ -104,19 +124,19 @@ export default function Home() {
           <details className="perfume-menu">
             <summary>Perfumes</summary>
             <div className="gender-dropdown">
-              <a href="/products/perfumes/him" onClick={() => setMenuOpen(false)}>Him</a>
-              <a href="/products/perfumes/her" onClick={() => setMenuOpen(false)}>Her</a>
-              <a href="/products/perfumes/unisex" onClick={() => setMenuOpen(false)}>Unisex</a>
+              <Link href="/products/perfumes/him" onClick={() => setMenuOpen(false)}>Him</Link>
+              <Link href="/products/perfumes/her" onClick={() => setMenuOpen(false)}>Her</Link>
+              <Link href="/products/perfumes/unisex" onClick={() => setMenuOpen(false)}>Unisex</Link>
             </div>
           </details>
-          <a href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</a>
+          <Link href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</Link>
           <a href="/philosophy" onClick={() => setMenuOpen(false)}>Our philosophy</a>
           <a href="/customer-care" onClick={() => setMenuOpen(false)}>Customer care</a>
         </nav>
-        <a className="wordmark" href="/#home" onClick={() => setMenuOpen(false)} aria-label="BURUNZ home">BURUNZ</a>
+        <Link className="wordmark" href="/#home" onClick={() => setMenuOpen(false)} aria-label="BURUNZ home">BURUNZ</Link>
         <div className="header-actions">
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
-            {theme === "dark" ? "☀" : "☾"}
+            {theme === "dark" ? "â˜€" : "â˜¾"}
           </button>
           <a className="account-link bag-link" href="/login" aria-label="Customer account">Account</a>
           <button className="bag-link" onClick={() => setBagOpen(true)} aria-label={`Open shopping bag, ${count} items`}>
@@ -127,16 +147,15 @@ export default function Home() {
 
       <section className="promo-ribbon" aria-label="BURUNZ news and offers">
         <div className="promo-track" aria-hidden="true">
-          <span>NEW ARRIVALS</span><i>✳</i><span>THE BURUNZ EDIT</span><i>✳</i><span>SPECIAL OFFERS / DETAILS COMING SOON</span><i>✳</i><span>NEW ARRIVALS</span><i>✳</i><span>THE BURUNZ EDIT</span><i>✳</i><span>SPECIAL OFFERS / DETAILS COMING SOON</span><i>✳</i>
+          <span>NEW ARRIVALS</span><i>âœ³</i><span>THE BURUNZ EDIT</span><i>âœ³</i><span>SPECIAL OFFERS / DETAILS COMING SOON</span><i>âœ³</i><span>NEW ARRIVALS</span><i>âœ³</i><span>THE BURUNZ EDIT</span><i>âœ³</i><span>SPECIAL OFFERS / DETAILS COMING SOON</span><i>âœ³</i>
         </div>
       </section>
-
       <section className="hero" id="home">
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-line" /> The art of personal expression</p>
           <h1>A scent<br />beyond <em>ordinary.</em></h1>
           <p className="hero-intro">Fragrance is more than a scent. It is a memory, an emotion, and an identity that stays long after you leave.</p>
-          <a className="button button-dark" href="#collection">Explore the collection <span aria-hidden="true">↗</span></a>
+          <a className="button button-dark" href="#collection">Explore the collection <span aria-hidden="true">â†—</span></a>
           <p className="hero-note">Considered scents. Lasting impressions.</p>
         </div>
         <div className="hero-image">
@@ -153,7 +172,7 @@ export default function Home() {
       <section className="manifesto">
         <p className="eyebrow">More than a fragrance</p>
         <h2>Elegance is not seen.<br /><em>It is remembered.</em></h2>
-        <span className="manifesto-mark">✳</span>
+        <span className="manifesto-mark">âœ³</span>
       </section>
 
       <section className="arrival-feature reveal-on-scroll" id="new-arrivals">
@@ -161,7 +180,7 @@ export default function Home() {
           <p className="eyebrow">New arrivals / BURUNZ signature edit</p>
           <h2>Meet the new<br /><em>BURUNZ edit.</em></h2>
           <p>Three distinctive scents. One unmistakable point of view. Find the fragrance that feels like yours.</p>
-          <a className="button button-dark" href="#collection">Discover new arrivals <span aria-hidden="true">↗</span></a>
+          <a className="button button-dark" href="#collection">Discover new arrivals <span aria-hidden="true">â†—</span></a>
         </div>
         <div className="arrival-image">
           <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1400&q=90" alt="A luminous BURUNZ signature fragrance" loading="lazy" />
@@ -172,19 +191,18 @@ export default function Home() {
           <div className="hero-caption"><span>BURUNZ / JUST ARRIVED</span><span>Find your signature.</span></div>
         </div>
       </section>
-
       <section className="collection section-wrap" id="collection">
         <div className="section-heading">
           <div><p className="eyebrow">The BURUNZ edit</p><h2>Find your signature.</h2></div>
           <p>Distinctive fragrances.<br />Unforgettable impressions.</p>
         </div>
         <div className="product-grid">
-          {products.map((product, index) => (
+          {catalogProducts.map((product, index) => (
             <article className="product-card reveal-on-scroll" key={product.id}>
               <a href="#story" className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
                 <img src={product.image} alt={product.alt} loading="lazy" />
                 <span className="product-index">0{index + 1}</span>
-                <span className="image-arrow" aria-hidden="true">↗</span>
+                <span className="image-arrow" aria-hidden="true">â†—</span>
               </a>
               <div className="product-info">
                 <div><h3>{product.name}</h3><p>{product.family}</p></div>
@@ -204,30 +222,13 @@ export default function Home() {
           <p>Meet the first BURUNZ candle previews.</p>
         </div>
         <div className="product-grid candle-grid">
-          <article className="product-card reveal-on-scroll">
-            <div className="product-image candle-image">
-              <img src="https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&fm=jpg&q=85&w=1400" alt="A white candle in a clear glass jar" loading="lazy" />
-              <span className="product-index">COMING SOON</span>
-            </div>
-            <div className="product-info">
-              <div><h3>CANDLE NO. 01</h3><p>BURUNZ CANDLE EDIT</p></div>
-              <span className="product-price">Coming soon</span>
-            </div>
-          </article>
-          <article className="product-card reveal-on-scroll">
-            <div className="product-image candle-image">
-              <img src="https://images.unsplash.com/photo-1643717714079-b5c739c1e420?auto=format&fit=crop&fm=jpg&q=85&w=1400" alt="A black candle on a white shelf" loading="lazy" />
-              <span className="product-index">COMING SOON</span>
-            </div>
-            <div className="product-info">
-              <div><h3>CANDLE NO. 02</h3><p>BURUNZ CANDLE EDIT</p></div>
-              <span className="product-price">Coming soon</span>
-            </div>
-          </article>
+          {catalogCandles.slice(0, 2).map((candle) => <article className="product-card reveal-on-scroll" key={candle.id}>
+            <div className="product-image candle-image"><img src={candle.image} alt={candle.alt} loading="lazy" /><span className="product-index">{candle.price === null ? "COMING SOON" : "BURUNZ CANDLE"}</span></div>
+            <div className="product-info"><div><h3>{candle.name}</h3><p>{candle.family}</p></div><span className="product-price">{candle.price === null ? "Coming soon" : money(candle.price)}</span></div>
+          </article>)}
         </div>
-        <a className="text-link" href="/products/candles">Explore candles <span aria-hidden="true">↗</span></a>
+        <Link className="text-link" href="/products/candles">Explore candles <span aria-hidden="true">â†—</span></Link>
       </section>
-
       <section className="story" id="story">
         <div className="story-image">
           <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=1200&q=88" alt="A quiet, warmly lit space that inspires the BURUNZ fragrance collection" loading="lazy" />
@@ -237,7 +238,7 @@ export default function Home() {
           <p className="eyebrow">A little of you, in every note</p>
           <h2>Created for those who believe <em>details define everything.</em></h2>
           <p>At BURUNZ, every fragrance begins with a feeling. A study in individuality, character and timeless sophistication, made to become part of your story.</p>
-          <a className="text-link" href="#collection">Meet your fragrance <span aria-hidden="true">↗</span></a>
+          <a className="text-link" href="#collection">Meet your fragrance <span aria-hidden="true">â†—</span></a>
           <span className="story-number">B<span> / 03</span></span>
         </div>
       </section>
@@ -245,29 +246,30 @@ export default function Home() {
       <section className="closing">
         <p className="eyebrow">Leave a little wonder behind</p>
         <h2>Your presence,<br /><em>beautifully remembered.</em></h2>
-        <a className="button button-light" href="#collection">Discover BURUNZ <span aria-hidden="true">↗</span></a>
+        <a className="button button-light" href="#collection">Discover BURUNZ <span aria-hidden="true">â†—</span></a>
       </section>
 
       <footer className="site-footer" id="contact">
         <div className="footer-top">
           <div><a className="footer-mark" href="#home">BURUNZ</a><p>The art of fine fragrance.</p></div>
           <div className="footer-links"><a href="#collection">Collection</a><a href="/philosophy">Our philosophy</a><a href="#home">Back to BURUNZ</a></div>
-          <a className="back-top" href="#home">Back to top ↑</a>
+          <a className="back-top" href="#home">Back to top â†‘</a>
         </div>
-        <div className="footer-bottom"><span>© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
+        <div className="footer-bottom"><span>Â© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
       </footer>
 
       {bagOpen && <div className="drawer-backdrop" onClick={() => setBagOpen(false)} role="presentation">
         <aside className="bag-drawer" onClick={(event) => event.stopPropagation()} aria-label="Shopping bag" aria-modal="true" role="dialog">
-          <div className="drawer-heading"><div><p className="eyebrow">Your selection</p><h2>The bag <span>({count})</span></h2></div><button className="close-drawer" onClick={() => setBagOpen(false)} aria-label="Close shopping bag">×</button></div>
-          {count === 0 ? <div className="empty-bag"><span>✳</span><p>Your bag is waiting for a little wonder.</p><button className="button button-dark" onClick={() => setBagOpen(false)}>Explore fragrances</button></div> : <>
-            <div className="bag-items">{products.filter((product) => bag[product.id]).map((product) => <div className="bag-item" key={product.id}>
-              <img src={product.image} alt="" /><div className="bag-item-detail"><h3>{product.name}</h3><p>{product.family}</p><div className="quantity-control"><button onClick={() => changeQuantity(product.id, -1)} aria-label={`Remove one ${product.name}`}>−</button><span>{bag[product.id]}</span><button onClick={() => changeQuantity(product.id, 1)} aria-label={`Add one ${product.name}`}>+</button></div></div><span className="bag-item-price">{money(product.price * (bag[product.id] ?? 0))}</span>
+          <div className="drawer-heading"><div><p className="eyebrow">Your selection</p><h2>The bag <span>({count})</span></h2></div><button className="close-drawer" onClick={() => setBagOpen(false)} aria-label="Close shopping bag">Ã—</button></div>
+          {count === 0 ? <div className="empty-bag"><span>âœ³</span><p>Your bag is waiting for a little wonder.</p><button className="button button-dark" onClick={() => setBagOpen(false)}>Explore fragrances</button></div> : <>
+            <div className="bag-items">{catalogProducts.filter((product) => bag[product.id]).map((product) => <div className="bag-item" key={product.id}>
+              <img src={product.image} alt="" /><div className="bag-item-detail"><h3>{product.name}</h3><p>{product.family}</p><div className="quantity-control"><button onClick={() => changeQuantity(product.id, -1)} aria-label={`Remove one ${product.name}`}>âˆ’</button><span>{bag[product.id]}</span><button onClick={() => changeQuantity(product.id, 1)} aria-label={`Add one ${product.name}`}>+</button></div></div><span className="bag-item-price">{money(product.price * (bag[product.id] ?? 0))}</span>
             </div>)}</div>
-            <div className="bag-summary"><p><span>Subtotal</span><strong>{money(subtotal)}</strong></p><small>Shipping and any applicable taxes are calculated at checkout.</small><button className="button button-dark checkout-button" onClick={() => setBagOpen(false)}>Continue exploring <span aria-hidden="true">↗</span></button><small className="demo-note">This preview bag does not place an order.</small></div>
+            <div className="bag-summary"><p><span>Subtotal</span><strong>{money(subtotal)}</strong></p><small>Shipping and any applicable taxes are calculated at checkout.</small><button className="button button-dark checkout-button" onClick={() => setBagOpen(false)}>Continue exploring <span aria-hidden="true">â†—</span></button><small className="demo-note">This preview bag does not place an order.</small></div>
           </>}
         </aside>
       </div>}
     </main>
   );
 }
+
