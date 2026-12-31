@@ -83,7 +83,20 @@ export default function Home() {
           <span /><span />
         </button>
         <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
-          <a href="#collection" onClick={() => setMenuOpen(false)}>Shop fragrances</a>
+          <details className="product-menu">
+            <summary>Our Products <span aria-hidden="true">⌄</span></summary>
+            <div className="product-dropdown">
+              <a href="#collection" onClick={() => setMenuOpen(false)}>Candles</a>
+              <details className="perfume-menu">
+                <summary>Perfumes <span aria-hidden="true">›</span></summary>
+                <div className="gender-dropdown">
+                  <a href="#collection" onClick={() => setMenuOpen(false)}>Him</a>
+                  <a href="#collection" onClick={() => setMenuOpen(false)}>Her</a>
+                  <a href="#collection" onClick={() => setMenuOpen(false)}>Unisex</a>
+                </div>
+              </details>
+            </div>
+          </details>
           <a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a>
         </nav>
         <a className="wordmark" href="#home" aria-label="BURUNZ home">BURUNZ<span>PARFUMS</span></a>
