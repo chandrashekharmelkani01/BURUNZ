@@ -209,7 +209,7 @@ export default function Home() {
           {catalogProducts.map((product, index) => (
             <article className="product-card reveal-on-scroll" key={product.id}>
               <a href="#story" className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
-                <img src={product.image} alt={product.alt} loading="lazy" />
+                {product.image ? <img src={product.image} alt={product.alt} loading="lazy" /> : <span className="product-image-placeholder"><span>BURUNZ</span><small>Product image coming soon</small></span>}
                 <span className="product-index">0{index + 1}</span>
                 <span className="image-arrow" aria-hidden="true">â†—</span>
               </a>

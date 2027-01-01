@@ -96,9 +96,9 @@ on conflict (content_key) do nothing;
 
 insert into public.products (slug, name, category, audience, family, price, image_url, tone, sort_order)
 values
- ('noir','NOIR','perfume','unisex','WOODY Â· AMBER Â· MYSTERY',2499,'https://images.unsplash.com/photo-1541643600914-78b084683601?w=900&q=88','sand',1),
- ('eclat','Ã‰CLAT','perfume','her','FLORAL Â· MUSK Â· ELEGANCE',2299,'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&q=88','rose',2),
- ('oud-royal','OUD ROYAL','perfume','him','OUD Â· SPICE Â· DEPTH',2799,'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=900&q=88','dark',3),
+ ('noir','NOIR','perfume','unisex','WOODY · AMBER · MYSTERY',2499,'https://images.unsplash.com/photo-1541643600914-78b084683601?w=900&q=88','sand',1),
+ ('eclat','ÉCLAT','perfume','her','FLORAL · MUSK · ELEGANCE',2299,'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&q=88','rose',2),
+ ('oud-royal','OUD ROYAL','perfume','him','OUD · SPICE · DEPTH',2799,'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=900&q=88','dark',3),
  ('candle-no-01','CANDLE NO. 01','candle','all','BURUNZ CANDLE EDIT',null,'https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&fm=jpg&q=85&w=1400','sand',1),
  ('candle-no-02','CANDLE NO. 02','candle','all','BURUNZ CANDLE EDIT',null,'https://images.unsplash.com/photo-1643717714079-b5c739c1e420?auto=format&fit=crop&fm=jpg&q=85&w=1400','dark',2)
 on conflict (slug) do nothing;
@@ -108,6 +108,8 @@ values ('product-images', 'product-images', true, 5242880, array['image/jpeg','i
 on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 drop policy if exists "Admins can upload product images" on storage.objects;
 create policy "Admins can upload product images" on storage.objects for insert to authenticated with check (bucket_id = 'product-images' and (select public.is_admin()));
+drop policy if exists "Admins can read product images" on storage.objects;
+create policy "Admins can read product images" on storage.objects for select to authenticated using (bucket_id = 'product-images' and (select public.is_admin()));
 drop policy if exists "Admins can update product images" on storage.objects;
 create policy "Admins can update product images" on storage.objects for update to authenticated using (bucket_id = 'product-images' and (select public.is_admin())) with check (bucket_id = 'product-images' and (select public.is_admin()));
 drop policy if exists "Admins can delete product images" on storage.objects;

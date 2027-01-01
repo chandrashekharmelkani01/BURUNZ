@@ -53,8 +53,8 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
       if (file) {
         const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-");
         const path = `${slug}/${Date.now()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("product-images").upload(path, file, { upsert: true, contentType: file.type });
-        if (uploadError) throw uploadError;
+        const { error: uploadError } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type });
+        if (uploadError) throw new Error(`Product image upload failed: ${uploadError.message}`);
         imagePath = path;
         imageUrl = supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
       }
@@ -78,12 +78,12 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
       const gallery = await Promise.all(galleryFiles.map(async (galleryFile, index) => {
         const path = `${slug}/gallery/${Date.now()}-${index}-${galleryFile.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-")}`;
         const { error: galleryUploadError } = await supabase.storage.from("product-images").upload(path, galleryFile, { upsert: true, contentType: galleryFile.type });
-        if (galleryUploadError) throw galleryUploadError;
+        if (galleryUploadError) throw new Error(`Gallery image upload failed: ${galleryUploadError.message}`);
         return { product_id: result.data.id, image_url: supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl, image_path: path, alt_text: name, sort_order: 20 + index };
       }));
       if (gallery.length) {
         const { data: savedImages, error: gallerySaveError } = await supabase.from("product_images").insert(gallery).select();
-        if (gallerySaveError) throw gallerySaveError;
+        if (gallerySaveError) throw new Error(`Gallery details could not be saved: ${gallerySaveError.message}`);
         result.data.product_images = [...(result.data.product_images ?? []), ...(savedImages ?? [])];
       }
       setProducts((current) => editingId ? current.map((item) => item.id === editingId ? { ...result.data, product_images: [...(item.product_images ?? []), ...(result.data.product_images ?? [])] } as Product : item) : [...current, result.data as Product]);
@@ -122,7 +122,7 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
         <div className="form-field"><label htmlFor="product-family">Scent / collection line</label><input id="product-family" name="family" value={draft.family} onChange={(e) => setDraft({ ...draft, family: e.target.value })} /></div>
         <div className="form-field"><label htmlFor="product-volume">Bottle size (ml)</label><input id="product-volume" name="volume_ml" type="number" min="1" step="1" value={draft.volume_ml ?? ""} onChange={(e) => setDraft({ ...draft, volume_ml: e.target.value === "" ? null : Number(e.target.value) })} placeholder="e.g. 50" /></div>
         <div className="form-field"><label htmlFor="product-price">Price in INR (leave blank if coming soon)</label><input id="product-price" name="price" type="number" min="0" step="0.01" value={draft.price ?? ""} onChange={(e) => setDraft({ ...draft, price: e.target.value === "" ? null : Number(e.target.value) })} /></div>
-        <div className="form-field"><label htmlFor="product-image">Product image (JPG, PNG, WebP, max 5 MB)</label><input id="product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />{draft.image_url && <span className="portal-meta">Current image is set. Choose a file to replace it.</span>}</div>
+        <div className="form-field"><label htmlFor="product-image">Product image (JPG, PNG, WebP, max 5 MB)</label><input id="product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />{draft.image_url ? <div className="product-image-preview"><img src={draft.image_url} alt={`Current ${draft.name || "product"} image`} /><span>Current image · choose another file to replace</span></div> : <span className="portal-meta">No product image yet. Choose a photo before saving to show one in the shop.</span>}</div>
         <div className="form-field"><label htmlFor="product-gallery">Additional product photos</label><input id="product-gallery" name="gallery_images" type="file" accept="image/jpeg,image/png,image/webp" multiple /><span className="portal-meta">Select more than one image to add a product gallery.</span></div>
         <div className="form-field"><label htmlFor="product-tone">Image card style</label><select id="product-tone" name="tone" value={draft.tone} onChange={(e) => setDraft({ ...draft, tone: e.target.value })}><option value="sand">Sand</option><option value="rose">Rose</option><option value="dark">Dark</option></select></div>
         <div className="form-field"><label htmlFor="product-order">Display order</label><input id="product-order" name="sort_order" type="number" value={draft.sort_order} onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })} /></div>
@@ -133,11 +133,11 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
         <div className="form-field"><label htmlFor="product-notes-base">Base notes</label><input id="product-notes-base" name="notes_base" value={draft.notes_base} onChange={(e) => setDraft({ ...draft, notes_base: e.target.value })} placeholder="e.g. Cedar, musk" /></div>
         <input type="hidden" name="current_image_url" value={draft.image_url} /><input type="hidden" name="current_image_path" value={draft.image_path} />
         <label className="portal-check"><input type="checkbox" name="is_active" checked={draft.is_active} onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })} /> Show this product in the shop</label>
-        <div className="portal-actions"><button className="portal-button" disabled={busy}>{busy ? "Savingâ€¦" : editingId ? "Save changes" : "Add product"}</button>{editingId && <button className="portal-button portal-button-light" type="button" onClick={() => { setDraft(empty); setEditingId(null); }}>Cancel edit</button>}</div>
+        <div className="portal-actions"><button className="portal-button" disabled={busy}>{busy ? "Saving…" : editingId ? "Save changes" : "Add product"}</button>{editingId && <button className="portal-button portal-button-light" type="button" onClick={() => { setDraft(empty); setEditingId(null); }}>Cancel edit</button>}</div>
       </form>
       {message && <p className="portal-message" role="status">{message}</p>}
     </section>
-    <section className="portal-card"><h2>Products ({products.length})</h2>{products.length === 0 ? <p className="portal-empty">No products yet. Add the first one above.</p> : <div className="portal-list">{products.map((product) => <article className="portal-row product-admin-row" key={product.id}>{product.image_url && <img src={product.image_url} alt="" /> }<div className="product-admin-details"><div className="portal-actions" style={{ justifyContent: "space-between", marginTop: 0 }}><h3>{product.name}</h3><button className="portal-status product-visibility-toggle" type="button" aria-pressed={product.is_active} onClick={() => void toggleVisibility(product)}>{product.is_active ? "Visible" : "Hidden"}</button></div><p className="portal-meta">{product.category} Â· {product.audience} Â· {product.volume_ml ? `${product.volume_ml} ml Â· ` : ""}{product.price === null ? "Coming soon" : `â‚¹${Number(product.price).toLocaleString("en-IN")}`}</p>{!!product.product_images?.length && <div className="product-gallery-admin">{product.product_images.map((image) => <div key={image.id}><img src={image.image_url} alt={image.alt_text} /><button type="button" aria-label={`Remove photo from ${product.name}`} onClick={() => removeGalleryImage(product.id, image.id, image.image_path)}>Ã—</button></div>)}</div>}</div><button className="portal-button portal-button-light" type="button" onClick={() => edit(product)}>Edit</button></article>)}</div>}</section>
+    <section className="portal-card"><h2>Products ({products.length})</h2>{products.length === 0 ? <p className="portal-empty">No products yet. Add the first one above.</p> : <div className="portal-list">{products.map((product) => <article className="portal-row product-admin-row" key={product.id}>{product.image_url ? <img src={product.image_url} alt="" /> : <span className="product-admin-no-image">No photo</span>}<div className="product-admin-details"><div className="portal-actions" style={{ justifyContent: "space-between", marginTop: 0 }}><h3>{product.name}</h3><button className="portal-status product-visibility-toggle" type="button" aria-pressed={product.is_active} onClick={() => void toggleVisibility(product)}>{product.is_active ? "Visible" : "Hidden"}</button></div><p className="portal-meta">{product.category} · {product.audience} · {product.volume_ml ? `${product.volume_ml} ml · ` : ""}{product.price === null ? "Coming soon" : `₹${Number(product.price).toLocaleString("en-IN")}`}</p>{!!product.product_images?.length && <div className="product-gallery-admin">{product.product_images.map((image) => <div key={image.id}><img src={image.image_url} alt={image.alt_text} /><button type="button" aria-label={`Remove photo from ${product.name}`} onClick={() => removeGalleryImage(product.id, image.id, image.image_path)}>×</button></div>)}</div>}</div><button className="portal-button portal-button-light" type="button" onClick={() => edit(product)}>Edit</button></article>)}</div>}</section>
   </>;
 }
 
