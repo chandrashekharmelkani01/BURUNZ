@@ -211,7 +211,7 @@ export default function Home() {
               <Link href={`/products/item/${product.id}`} className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
                 {product.image ? <img src={product.image} alt={product.alt} loading="lazy" /> : <span className="product-image-placeholder"><span>BURUNZ</span><small>Product image coming soon</small></span>}
                 <span className="product-index">0{index + 1}</span>
-                <span className="image-arrow" aria-hidden="true">â†—</span>
+                <span className="image-arrow" aria-hidden="true">↗</span>
               </Link>
               <div className="product-info">
                 <div><h3><Link className="product-title-link" href={`/products/item/${product.id}`}>{product.name}</Link></h3><p>{product.family}</p></div>
