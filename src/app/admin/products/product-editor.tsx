@@ -16,7 +16,10 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
   const [draft, setDraft] = useState<Omit<Product, "id">>(empty);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [categoryBusy, setCategoryBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const candleProducts = products.filter((product) => product.category === "candle");
+  const candlesVisible = candleProducts.some((product) => product.is_active);
 
   function edit(product: Product) {
     const { id, ...rest } = product;
@@ -32,6 +35,24 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
     const { error } = await supabase.from("products").update({ is_active: next, updated_at: new Date().toISOString() }).eq("id", product.id);
     if (error) { setMessage(`Could not change visibility: ${error.message}`); return; }
     setProducts((current) => current.map((item) => item.id === product.id ? { ...item, is_active: next } : item));
+  }
+
+  async function toggleCandleCategory() {
+    if (!candleProducts.length) return;
+    const next = !candlesVisible;
+    setCategoryBusy(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("products").update({ is_active: next, updated_at: new Date().toISOString() }).eq("category", "candle");
+      if (error) throw error;
+      setProducts((current) => current.map((product) => product.category === "candle" ? { ...product, is_active: next } : product));
+      setMessage(next ? "Candle category is visible to customers." : "Candle category is hidden from customers. Your candle products are saved.");
+    } catch (error) {
+      setMessage(error instanceof Error ? `Could not update candle category: ${error.message}` : "Could not update candle category.");
+    } finally {
+      setCategoryBusy(false);
+    }
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -111,6 +132,7 @@ export function ProductEditor({ initialProducts }: { initialProducts: Product[] 
 
   return <>
     {editingId && <button className="product-editor-backdrop" type="button" aria-label="Close product editor" onClick={() => { setDraft(empty); setEditingId(null); }} />}
+    <section className="portal-card"><div className="portal-actions" style={{ justifyContent: "space-between", marginTop: 0 }}><div><h2>Candle category</h2><p className="portal-lede">{candlesVisible ? "Customers can currently see candles on the homepage and menu." : "Candles are hidden from customers. Your saved candle products will stay in the admin catalogue."}</p></div><button className={`portal-button${candlesVisible ? " portal-button-light" : ""}`} type="button" onClick={() => void toggleCandleCategory()} disabled={categoryBusy || !candleProducts.length}>{categoryBusy ? "Updating…" : candlesVisible ? "Hide candles" : "Show candles"}</button></div></section>
     <section className={`portal-card product-editor-panel${editingId ? " is-editing" : ""}`}>
       <h2>{editingId ? "Edit product" : "Add a product"}</h2>
       <p className="portal-lede">Upload a product photo, set its price, and choose whether it appears in the shop.</p>
