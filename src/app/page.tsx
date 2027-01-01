@@ -48,6 +48,7 @@ export default function Home() {
   const [bagOpen, setBagOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [candlesVisible, setCandlesVisible] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState(products);
   const [catalogCandles, setCatalogCandles] = useState([
     { id: "candle-no-01", name: "CANDLE NO. 01", family: "BURUNZ CANDLE EDIT", image: "https://images.unsplash.com/photo-1757688525739-8d1e13daf44f?auto=format&fit=crop&fm=jpg&q=85&w=1400", alt: "A white candle in a clear glass jar", price: null as number | null },
@@ -66,11 +67,15 @@ export default function Home() {
       const supabase = createClient();
       void Promise.all([
         supabase.from("products").select("id,slug,name,family,audience,volume_ml,description,inspiration,notes_top,notes_heart,notes_base,price,image_url,tone").eq("category", "perfume").eq("is_active", true).order("sort_order"),
-        supabase.from("products").select("id,slug,name,family,price,image_url,tone").eq("category", "candle").eq("is_active", true).order("sort_order"),
+        supabase.from("products").select("id,slug,name,family,price,image_url,tone,is_active").eq("category", "candle").order("sort_order"),
         supabase.from("site_content_images").select("content_key,image_url,alt_text"),
       ]).then(([perfumeResult, candleResult, imagesResult]) => {
         if (perfumeResult.data?.length) setCatalogProducts(perfumeResult.data.map((item) => ({ id: item.slug, name: item.name, family: item.family, audience: item.audience, volume_ml: item.volume_ml, description: item.description, inspiration: item.inspiration, notes_top: item.notes_top, notes_heart: item.notes_heart, notes_base: item.notes_base, price: Number(item.price ?? 0), image: item.image_url, alt: `${item.name} by BURUNZ`, tone: item.tone })));
-        if (candleResult.data?.length) setCatalogCandles(candleResult.data.map((item) => ({ id: item.slug, name: item.name, family: item.family, image: item.image_url, alt: `${item.name} by BURUNZ`, price: item.price === null ? null : Number(item.price) })));
+        if (candleResult.data) {
+          const activeCandles = candleResult.data.filter((item) => item.is_active);
+          setCatalogCandles(activeCandles.map((item) => ({ id: item.slug, name: item.name, family: item.family, image: item.image_url, alt: `${item.name} by BURUNZ`, price: item.price === null ? null : Number(item.price) })));
+          setCandlesVisible(activeCandles.length > 0);
+        }
         if (imagesResult.data?.length) setBrandImages(Object.fromEntries(imagesResult.data.map((item) => [item.content_key, { image_url: item.image_url, alt_text: item.alt_text }])));
       });
     } catch {
@@ -106,6 +111,11 @@ export default function Home() {
     () => catalogProducts.reduce((sum, product) => sum + product.price * (bag[product.id] ?? 0), 0),
     [bag, catalogProducts],
   );
+  const audienceCards = [
+    { label: "Him", href: "/products/perfumes/him", image: catalogProducts.find((product) => product.audience === "him")?.image ?? "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=900&q=88" },
+    { label: "Her", href: "/products/perfumes/her", image: catalogProducts.find((product) => product.audience === "her")?.image ?? "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&q=88" },
+    { label: "Unisex", href: "/products/perfumes/unisex", image: catalogProducts.find((product) => product.audience === "unisex")?.image ?? "https://images.unsplash.com/photo-1541643600914-78b084683601?w=900&q=88" },
+  ];
 
   function addToBag(id: string) {
     setBag((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
@@ -138,7 +148,7 @@ export default function Home() {
               <Link href="/products/perfumes/unisex" onClick={() => setMenuOpen(false)}>Unisex</Link>
             </div>
           </details>
-          <Link href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</Link>
+          {candlesVisible && <Link href="/products/candles" onClick={() => setMenuOpen(false)}>Candles</Link>}
           <a href="/philosophy" onClick={() => setMenuOpen(false)}>Our philosophy</a>
           <a href="/customer-care" onClick={() => setMenuOpen(false)}>Customer care</a>
         </nav>
@@ -147,7 +157,7 @@ export default function Home() {
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
             {theme === "dark" ? "☀" : "☾"}
           </button>
-          <Link className="account-link bag-link" href="/#collection" aria-label="Browse products">Products</Link>
+          <Link className="account-link bag-link" href="/#collection" aria-label="Browse all products">All Products</Link>
           <a className="account-link bag-link" href="/login" aria-label="Customer account">Account</a>
           <button className="bag-link" onClick={() => setBagOpen(true)} aria-label={`Open shopping bag, ${count} items`}>
             Bag <span className="bag-count">{count}</span>
@@ -203,8 +213,19 @@ export default function Home() {
       </section>
       <section className="collection section-wrap" id="collection">
         <div className="section-heading">
-          <div><p className="eyebrow">The BURUNZ edit</p><h2>Find your signature.</h2></div>
-          <p>Distinctive fragrances.<br />Unforgettable impressions.</p>
+          <div><p className="eyebrow">The perfume edit</p><h2>Find your expression.</h2></div>
+          <p>Three points of view.<br />One unmistakable signature.</p>
+        </div>
+        <div className="audience-grid">
+          {audienceCards.map((category, index) => <Link className="audience-tile" href={category.href} key={category.label}>
+            <img src={category.image} alt={`${category.label} perfume collection by BURUNZ`} loading="lazy" />
+            <span className="audience-index">0{index + 1} / PERFUME</span>
+            <span className="audience-tile-copy"><strong>{category.label}</strong><small>Discover the edit <i aria-hidden="true">↗</i></small></span>
+          </Link>)}
+        </div>
+        <div className="section-heading featured-heading">
+          <div><p className="eyebrow">Selected for you</p><h2>The BURUNZ signatures.</h2></div>
+          <p>Meet the fragrances<br />that make a lasting impression.</p>
         </div>
         <div className="product-grid">
           {catalogProducts.map((product, index) => (
@@ -232,7 +253,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="candle-preview section-wrap reveal-on-scroll" id="candles">
+      {candlesVisible && <section className="candle-preview section-wrap reveal-on-scroll" id="candles">
         <div className="section-heading">
           <div><p className="eyebrow">Coming soon / The candle edit</p><h2>A softer kind of signature.</h2></div>
           <p>Meet the first BURUNZ candle previews.</p>
@@ -244,7 +265,7 @@ export default function Home() {
           </article>)}
         </div>
         <Link className="text-link" href="/products/candles">Explore candles <span aria-hidden="true">↗</span></Link>
-      </section>
+      </section>}
       <section className="story" id="story">
         <div className="story-image">
           <img src={brandImages.philosophy?.image_url ?? "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=1200&q=88"} alt={brandImages.philosophy?.alt_text ?? "A quiet, warmly lit space that inspires the BURUNZ fragrance collection"} loading="lazy" />
