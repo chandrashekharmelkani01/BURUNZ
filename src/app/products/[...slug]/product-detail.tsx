@@ -30,7 +30,7 @@ export function ProductDetail({ slug }: { slug: string }) {
 
   return <main className="product-detail-page">
     <div className="announcement">DISCOVER THE ART OF FINE FRAGRANCE</div>
-    <header className="site-header product-detail-header"><Link className="bag-link" href={homeHref}>Collection</Link><Link className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ</Link><Link className="account-link bag-link" href="/login">Account</Link></header>
+    <header className="site-header product-detail-header"><Link className="bag-link" href={homeHref}>Collection</Link><Link className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ</Link><div className="header-actions"><Link className="account-link bag-link" href="/#collection">All Products</Link><Link className="account-link bag-link" href="/login">Account</Link><Link className="account-link bag-link" href="/?openBag=1#home">Bag</Link></div></header>
     <nav className="product-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href={homeHref}>{product.category === "candle" ? "Candles" : "Perfumes"}</Link><span>/</span><span>{product.name}</span></nav>
     <section className="product-detail-layout">
       <div className="product-detail-gallery"><div className="product-detail-main-image">{selectedImage ? <img src={selectedImage} alt={gallery.find((image) => image.image_url === selectedImage)?.alt_text || product.name} /> : <div className="product-image-placeholder"><span>BURUNZ</span><small>Product image coming soon</small></div>}</div>
