@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="hide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#242322"/>
+      <stop offset=".5" stop-color="#171717"/>
+      <stop offset="1" stop-color="#101112"/>
+    </linearGradient>
+    <filter id="grain" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" seed="29" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono">
+        <feFuncA type="table" tableValues="0 .2"/>
+      </feComponentTransfer>
+    </filter>
+    <pattern id="grain-lines" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M7 18c8-7 18-6 22 1m21 10c6-8 17-9 22-2M11 61c5-7 15-9 21-3m39 21c4-8 14-11 21-6" fill="none" stroke="#c7b69a" stroke-width="1.2" stroke-linecap="round" opacity=".13"/>
+      <circle cx="41" cy="56" r="2" fill="#fff" opacity=".14"/>
+      <circle cx="82" cy="47" r="1.5" fill="#000" opacity=".32"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="640" fill="url(#hide)"/>
+  <rect width="640" height="640" filter="url(#grain)" opacity=".38"/>
+  <rect width="640" height="640" fill="url(#grain-lines)"/>
+  <path d="M0 0h640v640H0z" fill="none" stroke="#fff" stroke-width="1" opacity=".055"/>
+</svg>
+
