@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import Link from "next/link";
 import { CategoryProducts } from "./category-products";
 import { ProductDetail } from "./product-detail";
 
@@ -64,11 +66,15 @@ export function generateStaticParams() {
     { slug: ["perfumes", "unisex"] },
   ];
 }
-export default async function ProductCategoryPage({
+export default function ProductCategoryPage({
   params,
 }: {
   params: Promise<{ slug: string[] }>;
 }) {
+  return <Suspense fallback={<main className="category-page"><div className="announcement">DISCOVER THE ART OF FINE FRAGRANCE</div><section className="category-note"><p className="eyebrow">BURUNZ / THE EDIT</p><h2>Preparing your collection…</h2></section></main>}><ResolvedProductPage params={params} /></Suspense>;
+}
+
+async function ResolvedProductPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   if (slug.length === 2 && slug[0] === "item") return <ProductDetail slug={slug[1]} />;
   const category = categories[slug.join("/")];
@@ -82,7 +88,9 @@ export default async function ProductCategoryPage({
         <a className="bag-link" href="/" aria-label="Back to BURUNZ">Home</a>
         <a className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ</a>
         <div className="header-actions">
+          <Link className="account-link bag-link" href="/#collection" aria-label="Browse all products">All Products</Link>
           <a className="account-link bag-link" href="/login" aria-label="Customer account">Account</a>
+          <Link className="account-link bag-link" href="/?openBag=1#home" aria-label="Open shopping bag">Bag</Link>
         </div>
       </header>
       <section className="category-hero">
