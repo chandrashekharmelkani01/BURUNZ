@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { CategoryProducts } from "./category-products";
+import { ProductDetail } from "./product-detail";
 
 type CategoryPage = {
   title: string;
@@ -69,6 +70,7 @@ export default async function ProductCategoryPage({
   params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
+  if (slug.length === 2 && slug[0] === "item") return <ProductDetail slug={slug[1]} />;
   const category = categories[slug.join("/")];
 
   if (!category) notFound();
@@ -88,7 +90,7 @@ export default async function ProductCategoryPage({
           <p className="eyebrow">{category.eyebrow}</p>
           <h1>{category.title}</h1>
           <p className="category-description">{category.description}</p>
-          <a className="button button-dark" href={category.buttonHref}>{category.buttonText} <span aria-hidden="true">â†—</span></a>
+          <a className="button button-dark" href={category.buttonHref}>{category.buttonText} <span aria-hidden="true">↗</span></a>
         </div>
         <div className="category-image">
           <img src={category.image} alt={category.imageAlt} />
@@ -106,9 +108,9 @@ export default async function ProductCategoryPage({
         <div className="footer-top">
           <div><a className="footer-mark" href="/">BURUNZ</a><p>The art of fine fragrance.</p></div>
           <div className="footer-links"><a href="/">Home</a><a href="/philosophy">Our philosophy</a><a href="/login">Account</a></div>
-          <a className="back-top" href="/">Back to BURUNZ â†—</a>
+          <a className="back-top" href="/">Back to BURUNZ ↗</a>
         </div>
-        <div className="footer-bottom"><span>Â© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
+        <div className="footer-bottom"><span>© 2026 BURUNZ. ALL RIGHTS RESERVED.</span><span>FRAGRANCE, CONSIDERED.</span></div>
       </footer>
     </main>
   );

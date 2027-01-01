@@ -208,13 +208,13 @@ export default function Home() {
         <div className="product-grid">
           {catalogProducts.map((product, index) => (
             <article className="product-card reveal-on-scroll" key={product.id}>
-              <a href="#story" className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
+              <Link href={`/products/item/${product.id}`} className={`product-image ${product.tone}`} aria-label={`Discover ${product.name}`}>
                 {product.image ? <img src={product.image} alt={product.alt} loading="lazy" /> : <span className="product-image-placeholder"><span>BURUNZ</span><small>Product image coming soon</small></span>}
                 <span className="product-index">0{index + 1}</span>
                 <span className="image-arrow" aria-hidden="true">â†—</span>
-              </a>
+              </Link>
               <div className="product-info">
-                <div><h3>{product.name}</h3><p>{product.family}</p></div>
+                <div><h3><Link className="product-title-link" href={`/products/item/${product.id}`}>{product.name}</Link></h3><p>{product.family}</p></div>
                 <span className="product-price">{money(product.price)}</span>
               </div>
               {(product.volume_ml || product.description || product.notes_top || product.notes_heart || product.notes_base || product.inspiration) && <div className="home-product-details">
@@ -238,8 +238,8 @@ export default function Home() {
         </div>
         <div className="product-grid candle-grid">
           {catalogCandles.slice(0, 2).map((candle) => <article className="product-card reveal-on-scroll" key={candle.id}>
-            <div className="product-image candle-image"><img src={candle.image} alt={candle.alt} loading="lazy" /><span className="product-index">{candle.price === null ? "COMING SOON" : "BURUNZ CANDLE"}</span></div>
-            <div className="product-info"><div><h3>{candle.name}</h3><p>{candle.family}</p></div><span className="product-price">{candle.price === null ? "Coming soon" : money(candle.price)}</span></div>
+            <Link href={`/products/item/${candle.id}`} className="product-image candle-image" aria-label={`Discover ${candle.name}`}><img src={candle.image} alt={candle.alt} loading="lazy" /><span className="product-index">{candle.price === null ? "COMING SOON" : "BURUNZ CANDLE"}</span></Link>
+            <div className="product-info"><div><h3><Link className="product-title-link" href={`/products/item/${candle.id}`}>{candle.name}</Link></h3><p>{candle.family}</p></div><span className="product-price">{candle.price === null ? "Coming soon" : money(candle.price)}</span></div>
           </article>)}
         </div>
         <Link className="text-link" href="/products/candles">Explore candles <span aria-hidden="true">â†—</span></Link>

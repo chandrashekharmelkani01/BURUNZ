@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Photo = { id: string; image_url: string; alt_text: string };
@@ -35,9 +36,9 @@ export function CategoryProducts({ slug }: { slug: string[] }) {
     const gallery = [...(item.image_url ? [{ id: "main", image_url: item.image_url, alt_text: item.name }] : []), ...(item.product_images ?? [])];
     const selected = photos[item.id] ?? item.image_url;
     return <article className="category-product-card" key={item.id}>
-      <div className="category-product-image">{selected ? <img src={selected} alt={gallery.find((photo) => photo.image_url === selected)?.alt_text || item.name} loading="lazy" /> : <div className="product-image-placeholder"><span>BURUNZ</span><small>Product image coming soon</small></div>}</div>
+      <Link className="category-product-image category-product-image-link" href={`/products/item/${item.slug}`} aria-label={`View ${item.name} details`}>{selected ? <img src={selected} alt={gallery.find((photo) => photo.image_url === selected)?.alt_text || item.name} loading="lazy" /> : <div className="product-image-placeholder"><span>BURUNZ</span><small>Product image coming soon</small></div>}<span className="product-detail-arrow" aria-hidden="true">↗</span></Link>
       {gallery.length > 1 && <div className="category-product-thumbnails" aria-label={`${item.name} photos`}>{gallery.map((photo) => <button type="button" key={photo.id} aria-label={`View ${photo.alt_text || item.name}`} aria-pressed={selected === photo.image_url} onClick={() => setPhotos((current) => ({ ...current, [item.id]: photo.image_url }))}><img src={photo.image_url} alt="" loading="lazy" /></button>)}</div>}
-      <div className="category-product-info"><div><h2>{item.name}</h2><p>{item.family}</p><p className="product-spec-line">{item.audience !== "all" ? item.audience : ""}{item.volume_ml ? `${item.audience !== "all" ? " · " : ""}${item.volume_ml} ml` : ""}</p>{item.description && <p className="category-product-description">{item.description}</p>}{(item.notes_top || item.notes_heart || item.notes_base) && <div className="product-notes"><h3>Fragrance notes</h3>{item.notes_top && <p><b>Top</b> · {item.notes_top}</p>}{item.notes_heart && <p><b>Heart</b> · {item.notes_heart}</p>}{item.notes_base && <p><b>Base</b> · {item.notes_base}</p>}</div>}{item.inspiration && <div className="product-inspiration"><h3>The inspiration</h3><p>{item.inspiration}</p></div>}</div><strong>{item.price === null ? "Coming soon" : `₹${Number(item.price).toLocaleString("en-IN")}`}</strong></div>
+      <div className="category-product-info"><div><h2><Link className="product-title-link" href={`/products/item/${item.slug}`}>{item.name}</Link></h2><p>{item.family}</p><p className="product-spec-line">{item.audience !== "all" ? item.audience : ""}{item.volume_ml ? `${item.audience !== "all" ? " · " : ""}${item.volume_ml} ml` : ""}</p>{item.description && <p className="category-product-description">{item.description}</p>}</div><strong>{item.price === null ? "Coming soon" : `₹${Number(item.price).toLocaleString("en-IN")}`}</strong></div>
     </article>;
   })}</div></section>;
 }
