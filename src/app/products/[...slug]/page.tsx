@@ -16,6 +16,16 @@ type CategoryPage = {
 };
 
 const categories: Record<string, CategoryPage> = {
+  all: {
+    title: "All Products",
+    eyebrow: "The complete BURUNZ edit",
+    description: "Explore every BURUNZ fragrance and the candle collection, all in one place.",
+    note: "Find the fragrance or ritual that feels like yours.",
+    image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1500&q=88",
+    imageAlt: "A luminous fragrance bottle from the BURUNZ collection",
+    buttonText: "Browse the edit",
+    buttonHref: "#all-products",
+  },
   candles: {
     title: "Candles",
     eyebrow: "The candle edit",
@@ -60,6 +70,7 @@ const categories: Record<string, CategoryPage> = {
 
 export function generateStaticParams() {
   return [
+    { slug: ["all"] },
     { slug: ["candles"] },
     { slug: ["perfumes", "him"] },
     { slug: ["perfumes", "her"] },
@@ -88,7 +99,7 @@ async function ResolvedProductPage({ params }: { params: Promise<{ slug: string[
         <a className="bag-link" href="/" aria-label="Back to BURUNZ">Home</a>
         <a className="wordmark" href="/" aria-label="BURUNZ home">BURUNZ</a>
         <div className="header-actions">
-          <Link className="account-link bag-link" href="/#collection" aria-label="Browse all products">All Products</Link>
+          <Link className="account-link bag-link" href="/products/all" aria-label="Browse all products">All Products</Link>
           <a className="account-link bag-link" href="/login" aria-label="Customer account">Account</a>
           <Link className="account-link bag-link" href="/?openBag=1#home" aria-label="Open shopping bag">Bag</Link>
         </div>
@@ -106,7 +117,7 @@ async function ResolvedProductPage({ params }: { params: Promise<{ slug: string[
           <div className="hero-caption"><span>BURUNZ / OUR PRODUCTS</span><span>{category.title}</span></div>
         </div>
       </section>
-      <CategoryProducts slug={slug} />
+      <div id={slug[0] === "all" ? "all-products" : undefined}><CategoryProducts slug={slug} /></div>
       <section className="category-note">
         <p className="eyebrow">The BURUNZ edit</p>
         <h2>{category.title}</h2>
