@@ -174,7 +174,7 @@ export default function Home() {
           <button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Switch theme">
             {theme === "dark" ? "☀" : "☾"}
           </button>
-          <Link className="account-link bag-link" href="/#collection" aria-label="Browse all products">All Products</Link>
+          <Link className="account-link bag-link" href="/products/all" aria-label="Browse all products">All Products</Link>
           <a className="account-link bag-link" href="/login" aria-label="Customer account">Account</a>
           <button className="bag-link" onClick={() => setBagOpen(true)} aria-label={`Open shopping bag, ${count} items`}>
             Bag <span className="bag-count">{count}</span>
