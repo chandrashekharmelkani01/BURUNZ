@@ -45,6 +45,7 @@ const money = (value: number) =>
 
 export default function Home() {
   const [bag, setBag] = useState<Record<string, number>>({});
+  const [bagLoaded, setBagLoaded] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -62,6 +63,22 @@ export default function Home() {
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
   }, []);
+  useEffect(() => {
+    try {
+      const savedBag = JSON.parse(window.localStorage.getItem("burunz-bag") ?? "{}");
+      if (savedBag && typeof savedBag === "object" && !Array.isArray(savedBag)) setBag(savedBag as Record<string, number>);
+    } catch {
+      window.localStorage.removeItem("burunz-bag");
+    }
+    setBagLoaded(true);
+    if (new URLSearchParams(window.location.search).get("openBag") === "1") {
+      setBagOpen(true);
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+    }
+  }, []);
+  useEffect(() => {
+    if (bagLoaded) window.localStorage.setItem("burunz-bag", JSON.stringify(bag));
+  }, [bag, bagLoaded]);
   useEffect(() => {
     try {
       const supabase = createClient();
